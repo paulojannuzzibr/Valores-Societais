@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Valores em disputa</title>
+<meta name="claude:search" content="Jogo interativo sobre dez valores societais em disputa no Brasil do século XXI. A pessoa responde dez dimensões e vê sua posição num diagrama cartesiano entre os cenários Brasil-Xangrilá, Brasil-Bacurau e Brasil-Blade Runner. Baseado em quadro de Paulo Jannuzzi (2026).">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="author" content="Enrico Martignoni">
+<meta name="last-modified-by" content="Enrico Martignoni">
+<meta name="description" content="Jogo interativo com as dez dimensões valorativas do quadro de Paulo Jannuzzi (2026) e diagrama dos cenários Brasil 2050.">
+<meta name="keywords" content="valores societais, Brasil 2050, cenários, políticas públicas, Paulo Jannuzzi, Xangrilá, Bacurau, Blade Runner, jogo interativo">
+<meta name="dcterms.title" content="Valores em disputa: jogo dos valores societais e cenários do Brasil 2050">
+<meta name="dcterms.subject" content="Valores societais e cenários para o Brasil">
+<meta name="dcterms.creator" content="Enrico Martignoni">
+<meta name="dcterms.modified" content="2026-12-12">
+<meta name="dcterms.language" content="pt-BR">
+<meta name="dcterms.source" content="https://www.pesquisasocial.com/valores/">
+<style id="css">
+/* Minimalista: uma família tipográfica, sem caixas; jogo à esquerda, mapa à direita. */
+:root{--bg:#fbfbfa;--ink:#1b1e20;--mut:#6c7276;--line:#e2e4e5;--a:#1f7a63;--a-s:#e7f1ec;--b:#a83f5e;--b-s:#f6e9ed;--n:#7b838a;--n-s:#f0f1f2;--you:#c26b00;--btn:#1b1e20;--btn-t:#fbfbfa;
+--f:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121415;--ink:#e9eceb;--mut:#9aa2a6;--line:#2a2f31;--a:#57c2a7;--a-s:#173029;--b:#ec8aa8;--b-s:#3a1f29;--n:#a7b0b6;--n-s:#202426;--you:#f2a640;--btn:#e9eceb;--btn-t:#121415;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121415;--ink:#e9eceb;--mut:#9aa2a6;--line:#2a2f31;--a:#57c2a7;--a-s:#173029;--b:#ec8aa8;--b-s:#3a1f29;--n:#a7b0b6;--n-s:#202426;--you:#f2a640;--btn:#e9eceb;--btn-t:#121415;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f)}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 64px}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance;font-weight:600}
+h1{font-size:clamp(1.55rem,3.6vw,2.3rem);max-width:30ch;letter-spacing:-.01em}
+h2{font-size:1.2rem}
+h3{font-size:1rem}
+p{margin:0;max-width:66ch}
+a{color:var(--ink);text-underline-offset:3px}
+.sub,.note,.tag{color:var(--mut)}
+.sub{font-size:.95rem}
+.note{font-size:.85rem}
+.tag{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase}
+header{display:grid;gap:10px;margin-bottom:40px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
+@media (max-width:860px){.main{grid-template-columns:minmax(0,1fr);gap:40px}}
+.game,.map{display:grid;gap:16px;min-width:0}
+.steps{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.steps button{height:30px;border:0;border-bottom:3px solid var(--line);background:none;color:var(--mut);font:500 .8rem var(--f);cursor:pointer;padding:0}
+.steps button[data-v="1"]{border-color:var(--a)}
+.steps button[data-v="0"]{border-color:var(--n)}
+.steps button[data-v="-1"]{border-color:var(--b)}
+.steps button[aria-current="step"]{color:var(--ink);font-weight:700}
+.q{font-size:1.05rem}
+.choices{display:grid;border-top:1px solid var(--line)}
+.choice{display:flex;gap:14px;align-items:baseline;text-align:left;width:100%;padding:13px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}
+.choice b{flex:none;width:2.2em;font-weight:600;font-variant-numeric:tabular-nums;color:var(--mut)}
+.choice small{display:block;color:var(--mut);font-size:.78rem}
+.choice[aria-pressed="true"][data-v="1"]{background:var(--a-s)}.choice[aria-pressed="true"][data-v="1"] b{color:var(--a)}
+.choice[aria-pressed="true"][data-v="0"]{background:var(--n-s)}.choice[aria-pressed="true"][data-v="0"] b{color:var(--n)}
+.choice[aria-pressed="true"][data-v="-1"]{background:var(--b-s)}.choice[aria-pressed="true"][data-v="-1"] b{color:var(--b)}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.row.between{justify-content:space-between}
+.btn{padding:8px 0;border:0;background:none;color:var(--ink);font:500 .9rem var(--f);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.btn.primary{padding:8px 16px;border-radius:999px;background:var(--btn);color:var(--btn-t);text-decoration:none}
+.btn:disabled{opacity:.35;cursor:default}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--you);outline-offset:2px}
+.result{display:grid;gap:4px;padding-top:4px}
+.result h3{font-size:1.15rem;color:var(--you)}
+.readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}
+.readout div{min-width:0}
+.readout span{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.readout strong{font-weight:600;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--f);fill:var(--ink);font-size:12px}
+svg .axis{fill:var(--mut);font-size:11px}
+.r-x{fill:var(--a-s)}.r-m{fill:var(--n-s)}.r-b{fill:var(--b-s)}
+.grid{stroke:var(--line);stroke-width:1}.zero{stroke:var(--mut);stroke-width:1}
+.anchor{fill:none;stroke:var(--ink);stroke-width:1.3}
+.pf{fill:var(--mut)}
+.you{fill:var(--you);stroke:var(--bg);stroke-width:2}
+.halo{fill:none;stroke:var(--you);stroke-width:1.5}
+label.check{display:flex;gap:8px;align-items:center;font-size:.88rem;color:var(--mut)}
+.msg{font-size:.85rem;color:var(--mut);min-height:1.3em}
+.more{margin-top:64px;border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:18px 0;display:flex;justify-content:space-between;gap:16px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--mut);font-weight:400}
+details[open] summary::after{content:"−"}
+.body{display:grid;gap:14px;padding-bottom:24px;min-width:0}
+.horizons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media (max-width:760px){.horizons{grid-template-columns:minmax(0,1fr)}}
+.h{display:grid;gap:6px;align-content:start}
+.h h3::before{content:"";display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:.5em;vertical-align:.05em}
+.h.x h3::before{background:var(--a)}.h.m h3::before{background:var(--n)}.h.bl h3::before{background:var(--b)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px 9px 0;text-align:left;vertical-align:top}
+th{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:500}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.link{border:0;background:none;padding:0;font:600 .88rem var(--f);color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line);cursor:pointer;text-align:left}
+@media (max-width:700px){
+ table.stack thead{display:none}
+ table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
+ table.stack tr{padding:8px 0;border-bottom:1px solid var(--line)}
+ table.stack td{border:0;padding:4px 0}
+ table.stack td::before{content:attr(data-l);display:block;font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+}
+ul.refs{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.88rem}
+.formula{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.82rem;white-space:pre;overflow-x:auto;padding:12px 0;border-block:1px solid var(--line)}
+
+.links{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:6px;font-size:.92rem;max-width:66ch}
+.links span{color:var(--mut);font-size:.82rem}
+.end{margin-top:40px;display:grid;gap:10px}
+</style>
+</head>
+<body>
+<template id="meta-src">
+<title>Valores em disputa</title>
+<meta name="claude:search" content="Jogo interativo sobre dez valores societais em disputa no Brasil do século XXI. A pessoa responde dez dimensões e vê sua posição num diagrama cartesiano entre os cenários Brasil-Xangrilá, Brasil-Bacurau e Brasil-Blade Runner. Baseado em quadro de Paulo Jannuzzi (2026).">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="author" content="Enrico Martignoni">
+<meta name="last-modified-by" content="Enrico Martignoni">
+<meta name="description" content="Jogo interativo com as dez dimensões valorativas do quadro de Paulo Jannuzzi (2026) e diagrama dos cenários Brasil 2050.">
+<meta name="keywords" content="valores societais, Brasil 2050, cenários, políticas públicas, Paulo Jannuzzi, Xangrilá, Bacurau, Blade Runner, jogo interativo">
+<meta name="dcterms.title" content="Valores em disputa: jogo dos valores societais e cenários do Brasil 2050">
+<meta name="dcterms.subject" content="Valores societais e cenários para o Brasil">
+<meta name="dcterms.creator" content="Enrico Martignoni">
+<meta name="dcterms.modified" content="2026-12-12">
+<meta name="dcterms.language" content="pt-BR">
+<meta name="dcterms.source" content="https://www.pesquisasocial.com/valores/">
+</template>
+<div id="app">
+<div class="wrap">
+<header>
+  <h1>Avalie aqui sua aderência a dez Valores Societais em disputa no Brasil e Mundo</h1>
+  <p class="sub">Para cada valor, escolha +1 (Polo A), 0 (neutro) ou −1 (Polo B). Baseado no Quadro 1 de Paulo Jannuzzi (2026) e no modelo de cenários Brasil 2050.</p>
+</header>
+
+<div class="main">
+  <div class="game" id="jogo">
+    <div class="steps" id="steps" aria-label="Dimensões"></div>
+    <p class="tag" id="qn"></p>
+    <h2 id="qt"></h2>
+    <p class="q" id="qq"></p>
+    <div class="choices" id="choices"></div>
+    <div class="row between">
+      <button class="btn" id="prev" type="button">← Anterior</button>
+      <button class="btn primary" id="next" type="button">Próxima →</button>
+    </div>
+    <div class="result" id="result" hidden aria-live="polite"></div>
+  </div>
+
+  <div class="map">
+    <h2>Seu lugar no mapa</h2>
+    <div class="readout" aria-live="polite">
+      <div><span>Coordenadas (X, Y)</span><strong id="co"></strong></div>
+      <div><span>Cenário mais próximo</span><strong id="ce"></strong></div>
+      <div><span>Coerência</span><strong id="coh"></strong></div>
+      <div><span>A · neutro · B</span><strong id="ct"></strong></div>
+    </div>
+    <svg id="plot" viewBox="0 0 420 424" role="img" aria-labelledby="plotT"><title id="plotT">Diagrama cartesiano dos cenários Brasil 2050</title></svg>
+    <label class="check"><input type="checkbox" id="refs" checked> Perfis de referência (1, 2, 3)</label>
+    <div class="row">
+      <button class="btn" id="png" type="button">Exportar PNG</button>
+      <button class="btn" id="html" type="button">Baixar HTML</button>
+      <button class="btn" id="reset" type="button">Recomeçar</button>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+  </div>
+</div>
+
+<div class="more">
+<details open><summary>Os três horizontes</summary><div class="body">
+  <div class="horizons">
+    <div class="h x"><p class="tag">(+3, +3) · Polo A</p><h3>Brasil-Xangrilá</h3><p>A solidariedade mantém a sociedade unida. As políticas públicas são fortes, a democracia se consolida, a tecnologia tem regras e o ambiente é mais protegido.</p></div>
+    <div class="h m"><p class="tag">(0, 0) · em disputa</p><h3>Brasil-Bacurau</h3><p>O país tensionado de hoje: resistência popular em conflito permanente, desinformação e ódio nas redes e políticas públicas incompletas, com pouco dinheiro.</p></div>
+    <div class="h bl"><p class="tag">(−3, −3) · Polo B</p><h3>Brasil-Blade Runner</h3><p>Uma distopia de desigualdade extrema, Estado mínimo, capitalismo rentista de plataformas e IA sem regras, com a população entregue a desastres climáticos e milícias.</p></div>
+  </div>
+</div></details>
+<details><summary>Perfis de referência</summary><div class="body">
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Perfil</th><th>Coordenadas</th><th>Coerência</th><th>Cenário próximo</th><th>Leitura</th></tr></thead>
+    <tbody id="profiles"></tbody>
+  </table></div>
+  <p class="note">* Coerência como publicada no painel original. Ela não pode ser obtida pela fórmula publicada com votos −1, 0 e +1: para essas coordenadas, a fórmula dá de 0,04 a 0,14 no perfil Pragmático e 0,44 ou 0,49 no perfil Mercado. O painel publicado também não informa os votos desses dois perfis.</p>
+  <div class="row"><button class="btn" id="test" type="button">Testar o perfil Políticas Públicas (tudo no Polo A)</button></div>
+</div></details>
+<details><summary>Quadro das dez dimensões</summary><div class="body">
+  <p class="note">Dimensões e polos segundo o Quadro 1 de Jannuzzi (2026). As perguntas foram reescritas para o jogo. Toque em uma dimensão para respondê-la.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Dimensão</th><th>Questão</th><th>Polo A (+1)</th><th>Polo B (−1)</th><th>Sua escolha</th></tr></thead>
+    <tbody id="quadro"></tbody>
+  </table></div>
+  <p class="note">Segundo o artigo, o quadro foi elaborado pelo autor em interação com o GPT 5.6 (maio a outubro de 2026), a partir dos questionários da World Values Survey, do Latinobarómetro e do Estudo Eleitoral Brasileiro e de estudos de Sousa (2024), Almeida (2025) e Nunes (2025).</p>
+</div></details>
+<details><summary>O argumento por trás do jogo</summary><div class="body">
+  <p>Em “Para onde caminha a humanidade? E o Brasil?”, Jannuzzi sustenta que um acordo em torno de dez valores de convivência se formou ao longo de cerca de quatro séculos, das revoluções modernas à Constituição de 1988 e à Agenda 2030. Para ele, esse acordo perdeu força a partir de meados da década passada.</p>
+  <p>O autor avalia que os valores do Polo B agravariam os problemas ambientais, sociais e democráticos, enquanto os do Polo A se reforçam mutuamente. O futuro, na leitura dele, não está dado: depende de escolhas coletivas, políticas públicas e voto.</p>
+  <p class="note">Resumo feito para esta página. O texto completo está no <a href="https://www.pesquisasocial.com/valores/">painel original</a>. O modelo de cenários está em <a href="https://terapiapolitica.com.br/cenarios-do-brasil-em-2050-o-que-e-possivel-esperar-da-inteligencia-artificial-e-das-politicas-publicas/">Cenários do Brasil em 2050, no portal Terapia Política</a>.</p>
+</div></details>
+<details><summary>Como o jogo calcula</summary><div class="body">
+  <p>É uma adaptação didática do Quadro 1. Os pesos e o índice de coerência são convenções do jogo, sem validação estatística. Cada resposta v vale −1, 0 ou +1.</p>
+  <div class="formula">X = 3 × Σ(peso X × v) / 14      eixo: regulação social do capitalismo
+Y = 3 × Σ(peso Y × v) / 19      eixo: aposta nas políticas públicas
+
+Coerência = 0,5 × |nº de A − nº de B| / 10
+          + 0,5 × √((X² + Y²) / 18)</div>
+  <div class="scroll"><table><thead><tr><th>Dimensão</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead><tbody id="pesos"></tbody></table></div>
+  <p class="note">O cenário é o ponto de referência mais próximo no plano. Dimensão sem resposta conta como zero. Duas convenções são desta versão: coerência abaixo de 0,30 é “baixa” e a partir de 0,70 é “alta”; um resultado Bacurau com média de X e Y a partir de 1 ou de −1 aparece como “inclinado” ao extremo.</p>
+</div></details>
+<details><summary>Bibliografia do artigo</summary><div class="body">
+  <ul class="refs">
+    <li>ALMEIDA, A. C. <em>A cabeça do brasileiro: vinte anos depois</em>. Rio de Janeiro: Difel, 2025.</li>
+    <li>BOBBIO, N. <em>Direita e esquerda: razões e significados de uma distinção política</em>. São Paulo: Ed. Unesp, 2011.</li>
+    <li>CARVALHO, J. M. <em>Cidadania no Brasil: o longo caminho</em>. Rio de Janeiro: Civilização Brasileira, 2018.</li>
+    <li>DOWBOR, L. <em>Resgatar a função social da economia: uma questão de dignidade humana</em>. São Paulo: Elefante, 2022.</li>
+    <li>HOBSBAWM, E. <em>Era das revoluções: 1789-1848</em>. Rio de Janeiro: Paz e Terra, 2023.</li>
+    <li>JANNUZZI, P. M. <em>Políticas públicas, valores e evidências em tempos de inteligência artificial</em>. Campinas: Alínea, 2024.</li>
+    <li>JANNUZZI, P. M. <em>Políticas públicas em ação: um guia prático em 12 disjuntivas</em>. Campinas: Alínea, 2026.</li>
+    <li>KERSTENETZKY, C. <em>O Estado do bem-estar social na idade da razão</em>. Rio de Janeiro: Elsevier, 2012.</li>
+    <li>NUNES, F. <em>Brasil no espelho</em>. Rio de Janeiro: Globo Livros, 2025.</li>
+    <li>SINGER, A. et al. <em>Estado e democracia: uma introdução ao estudo da política</em>. Rio de Janeiro: Zahar, 2021.</li>
+    <li>SOUSA, J. <em>O pobre de direita: a vingança dos bastardos</em>. Rio de Janeiro: Civilização Brasileira, 2024.</li>
+  </ul>
+  <p class="note">Referências reproduzidas do painel original; não foram conferidas uma a uma.</p>
+</div></details>
+</div>
+<footer class="end">
+  <h2>Artigos</h2>
+  <ul class="links">
+    <li><a href="https://www.pesquisasocial.com/valores/" target="_blank" rel="noopener">Para onde caminha a humanidade? E o Brasil?</a> <span>Paulo Jannuzzi, Pesquisa Social</span></li>
+    <li><a href="https://terapiapolitica.com.br/cenarios-do-brasil-em-2050-o-que-e-possivel-esperar-da-inteligencia-artificial-e-das-politicas-publicas/" target="_blank" rel="noopener">Cenários do Brasil em 2050: o que é possível esperar da inteligência artificial e das políticas públicas</a> <span>Terapia Política</span></li>
+  </ul>
+</footer>
+</div>
+</div>
+<script id="js">
+(function(){
+"use strict";
+var SNAP = document.getElementById('app').innerHTML;
+var D=[
+["Igualdade e desigualdade social","Grandes diferenças de renda, riqueza e oportunidade são aceitáveis, ou a sociedade deve agir em conjunto para diminuí-las?","Igualdade substantiva e redução das desigualdades","Aceitação e legitimação das desigualdades"],
+["Estado, proteção social e dignidade humana","Quem deve assegurar o mínimo para uma vida digna: a coletividade, por meio do Estado, ou cada pessoa, pelo trabalho e pelo mercado?","Garantia coletiva da dignidade, com responsabilidade do Estado","Responsabilidade individual e mercado"],
+["Conservação ou mudança sociocultural","Diante de novos arranjos de família, papéis de gênero e padrões morais, a sociedade deve abrir espaço à mudança ou resguardar a tradição?","Mudança e autonomia individual","Conservação e tradição"],
+["Reconhecimento, diversidade e inclusão","Para haver igualdade, é preciso considerar desvantagens históricas de certos grupos, ou aplicar a mesma regra a todos?","Reconhecimento das diferenças, equidade e inclusão","Igualdade formal e tratamento indiferenciado"],
+["Secularização da vida pública","Leis e políticas devem se apoiar em princípios laicos, ou preceitos religiosos também devem orientá-las?","Estado laico e princípios seculares","Valores religiosos presentes nas decisões públicas"],
+["Soberania e inserção internacional","O Brasil deve decidir com autonomia e manter parcerias variadas, ou se alinhar a um polo de poder mundial?","Autonomia e inserção multilateral","Alinhamento geopolítico unipolar"],
+["Sustentabilidade socioambiental","A proteção ambiental e o cuidado com as próximas gerações devem limitar o crescimento e o consumo de hoje?","Responsabilidade socioambiental e entre gerações","Prioridade à produção, ao emprego e ao consumo de hoje"],
+["Democracia ou autocracia","O governo deve permanecer sujeito a eleições, oposição, imprensa livre e freios e contrapesos, ou pode concentrar poder para decidir mais?","Pluralismo democrático e limites ao poder","Concentração do poder e autoridade política"],
+["Conhecimento científico","Quando a ciência contraria crenças, opiniões ou a experiência pessoal, o que deve pesar mais na leitura da realidade?","Evidências e conhecimento científico","Crenças, opiniões e senso comum"],
+["Valores e evidências na decisão pública","Na formulação de políticas, os valores públicos assumidos devem dar a direção, ou a evidência sobre o que funciona deve vir primeiro?","Valores públicos orientam e evidências informam","Evidências sobre o que funciona orientam primeiro"]];
+var WX=[2,2,1,1,1,2,2,1,1,1], WY=[2,3,1,2,2,1,2,2,2,2];
+var PF=[
+["1","Políticas Públicas",3,3,"1,00","Foco em bem-estar coletivo, proteção social, democracia e regulação socioambiental."],
+["2","Pragmático",0.21,0.32,"0,23*","Posições ponderadas, entre mercado e proteção pública."],
+["3","Mercado",-1.07,-1.74,"0,33*","Preferência por livre iniciativa, Estado menor e descentralização."]];
+
+var emb=null, el=document.getElementById('estado');
+if(el){try{emb=JSON.parse(el.textContent)}catch(e){}}
+var KEY='valores-em-disputa:'+(emb&&emb.ts?emb.ts:'base');
+var V=new Array(10).fill(null), cur=0, showRefs=true;
+function load(s){ if(s&&Array.isArray(s.v)&&s.v.length===10){V=s.v.map(function(x){return x===1||x===0||x===-1?x:null}); if(Number.isInteger(s.cur)&&s.cur>=0&&s.cur<10)cur=s.cur;} }
+load(emb);
+try{var st=JSON.parse(localStorage.getItem(KEY)); load(st)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({v:V,cur:cur}))}catch(e){}}
+
+function fmt(n,sign){var s=Math.abs(n).toFixed(2).replace('.',',');var z=Math.abs(n)<0.005;return (z?'':n<0?'−':sign?'+':'')+s}
+function calc(v){
+  var x=0,y=0,a=0,z=0,b=0,n=0;
+  for(var i=0;i<10;i++){var k=v[i]; if(k===null)continue; n++; x+=WX[i]*k; y+=WY[i]*k; if(k===1)a++; else if(k===-1)b++; else z++;}
+  var X=3*x/14, Y=3*y/19;
+  var coh=0.5*Math.abs(a-b)/10+0.5*Math.sqrt((X*X+Y*Y)/18);
+  return {X:X,Y:Y,a:a,z:z,b:b,n:n,coh:coh};
+}
+function scenario(X,Y){
+  var list=[["Brasil-Xangrilá",3],["Brasil-Bacurau",0],["Brasil-Blade Runner",-3]];
+  var best=list[0],d=1e9;
+  list.forEach(function(s){var t=Math.hypot(X-s[1],Y-s[1]); if(t<d){d=t;best=s}});
+  var name=best[0], m=(X+Y)/2;
+  if(best[1]===0 && Math.abs(m)>=1) name+=', inclinado a '+(m>0?'Xangrilá':'Blade Runner');
+  return name;
+}
+function level(c){return c<0.30?'baixa':c<0.70?'moderada':'alta'}
+var $=function(id){return document.getElementById(id)};
+function h(tag,attrs,text){var e=document.createElement(tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;return e}
+var LAB={'1':'Polo A (+1)','0':'Neutro (0)','-1':'Polo B (−1)'};
+
+function goto(i,scroll){cur=i;save();render(); if(scroll)$('jogo').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+function pick(k){V[cur]=k;save();render()}
+
+var stepsEl=$('steps'), chEl=$('choices'), qb=$('quadro');
+D.forEach(function(d,i){
+  var b=h('button',{type:'button'},String(i+1)); b.onclick=function(){goto(i)}; stepsEl.appendChild(b);
+  var tr=h('tr',{}); var td=h('td',{'data-l':'Dimensão'}); var lb=h('button',{type:'button','class':'link'},(i+1)+'. '+d[0]); lb.onclick=function(){goto(i,true)}; td.appendChild(lb); tr.appendChild(td);
+  tr.appendChild(h('td',{'data-l':'Questão'},d[1])); tr.appendChild(h('td',{'data-l':'Polo A (+1)'},d[2])); tr.appendChild(h('td',{'data-l':'Polo B (−1)'},d[3])); tr.appendChild(h('td',{'data-l':'Sua escolha'},'')); qb.appendChild(tr);
+});
+[1,0,-1].forEach(function(k){
+  var b=h('button',{type:'button','class':'choice','data-v':String(k)}); b.appendChild(h('b',{},k===1?'+1':k===0?'0':'−1'));
+  var s=h('span',{}); s.appendChild(h('span',{})); s.appendChild(h('small',{},k===1?'Polo A':k===0?'Neutralidade':'Polo B')); b.appendChild(s);
+  b.onclick=function(){pick(k)}; chEl.appendChild(b);
+});
+PF.forEach(function(p){
+  var tr=h('tr',{}); [['Perfil',p[0]+'. '+p[1]],['Coordenadas','('+fmt(p[2],true)+'; '+fmt(p[3],true)+')'],['Coerência',p[4]],['Cenário próximo',scenario(p[2],p[3])],['Leitura',p[5]]].forEach(function(c,j){var td=h('td',{'data-l':c[0]},c[1]); if(j===1||j===2)td.className='num'; tr.appendChild(td)}); $('profiles').appendChild(tr);
+});
+[['Peso X',WX],['Peso Y',WY]].forEach(function(r){var tr=h('tr',{});tr.appendChild(h('td',{},r[0]));r[1].forEach(function(w){tr.appendChild(h('td',{'class':'num'},String(w)))});$('pesos').appendChild(tr)});
+
+var NS='http://www.w3.org/2000/svg';
+function sx(x){return 46+(x+3)/6*360} function sy(y){return 14+(3-y)/6*360}
+function s(tag,a,text){var e=document.createElementNS(NS,tag);for(var k in a)e.setAttribute(k,a[k]);if(text!==undefined)e.textContent=text;return e}
+function pts(l){return l.map(function(p){return sx(p[0])+','+sy(p[1])}).join(' ')}
+function draw(r){
+  var g=$('plot'); while(g.childNodes.length>1)g.removeChild(g.lastChild);
+  g.appendChild(s('rect',{x:46,y:14,width:360,height:360,'class':'r-m'}));
+  g.appendChild(s('polygon',{points:pts([[0,3],[3,3],[3,0]]),'class':'r-x'}));
+  g.appendChild(s('polygon',{points:pts([[-3,0],[-3,-3],[0,-3]]),'class':'r-b'}));
+  for(var i=-3;i<=3;i++){
+    g.appendChild(s('line',{x1:sx(i),x2:sx(i),y1:14,y2:374,'class':i?'grid':'zero'}));
+    g.appendChild(s('line',{x1:46,x2:406,y1:sy(i),y2:sy(i),'class':i?'grid':'zero'}));
+    g.appendChild(s('text',{x:sx(i),y:390,'text-anchor':'middle','class':'axis'},i<0?'−'+(-i):String(i)));
+    g.appendChild(s('text',{x:35,y:sy(i)+4,'text-anchor':'end','class':'axis'},i<0?'−'+(-i):String(i)));
+  }
+  g.appendChild(s('text',{x:226,y:414,'text-anchor':'middle','class':'axis'},'X · regulação social do capitalismo →'));
+  g.appendChild(s('text',{x:12,y:194,'text-anchor':'middle','class':'axis',transform:'rotate(-90 12 194)'},'Y · aposta nas políticas públicas →'));
+  [[3,3],[0,0],[-3,-3]].forEach(function(p){g.appendChild(s('circle',{cx:sx(p[0]),cy:sy(p[1]),r:8,'class':'anchor'}))});
+  g.appendChild(s('text',{x:sx(3)-14,y:sy(3)+20,'text-anchor':'end','font-weight':'700'},'Xangrilá'));
+  g.appendChild(s('text',{x:sx(0)-12,y:sy(0)-10,'text-anchor':'end','font-weight':'700'},'Bacurau'));
+  g.appendChild(s('text',{x:sx(-3)+14,y:sy(-3)-12,'font-weight':'700'},'Blade Runner'));
+  if(showRefs)PF.forEach(function(p){g.appendChild(s('circle',{cx:sx(p[2]),cy:sy(p[3]),r:4,'class':'pf'}));g.appendChild(s('text',{x:sx(p[2])+(p[2]>2?-13:9),y:sy(p[3])+(p[3]>2?-1:15),'text-anchor':p[2]>2?'end':'start'},p[0]))});
+  if(r.n){g.appendChild(s('circle',{cx:sx(r.X),cy:sy(r.Y),r:11,'class':'halo'}));g.appendChild(s('circle',{cx:sx(r.X),cy:sy(r.Y),r:6,'class':'you'}))}
+}
+
+function render(){
+  var r=calc(V), d=D[cur];
+  Array.prototype.forEach.call(stepsEl.children,function(b,i){
+    if(V[i]===null)b.removeAttribute('data-v'); else b.setAttribute('data-v',V[i]);
+    if(i===cur)b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');
+    b.setAttribute('aria-label','Dimensão '+(i+1)+': '+(V[i]===null?'sem resposta':LAB[V[i]]));
+  });
+  $('qn').textContent='Dimensão '+(cur+1)+' de 10 · '+r.n+' respondida'+(r.n===1?'':'s');
+  $('qt').textContent=d[0]; $('qq').textContent=d[1];
+  Array.prototype.forEach.call(chEl.children,function(b){
+    var k=Number(b.getAttribute('data-v'));
+    b.querySelector('span span').textContent=k===1?d[2]:k===-1?d[3]:'Sem adesão a nenhum dos polos';
+    b.setAttribute('aria-pressed',String(V[cur]===k));
+  });
+  $('prev').disabled=cur===0; $('next').disabled=cur===9;
+  $('co').textContent=r.n?'('+fmt(r.X,true)+'; '+fmt(r.Y,true)+')':'—';
+  $('ce').textContent=r.n?scenario(r.X,r.Y)+(r.n<10?' (parcial)':''):'Responda para ver';
+  $('coh').textContent=r.n?fmt(r.coh)+' · '+level(r.coh):'—';
+  $('ct').textContent=r.a+' · '+r.z+' · '+r.b;
+  var res=$('result'); res.hidden=r.n<10; res.textContent='';
+  if(r.n===10){res.appendChild(h('p',{'class':'tag'},'Resultado final'));res.appendChild(h('h3',{},scenario(r.X,r.Y)));res.appendChild(h('p',{},'Coordenadas ('+fmt(r.X,true)+'; '+fmt(r.Y,true)+'), com coerência '+level(r.coh)+'. '+r.a+' escolha(s) no Polo A, '+r.z+' neutra(s) e '+r.b+' no Polo B. Toque em um número acima para rever.'))}
+  Array.prototype.forEach.call(qb.children,function(tr,i){tr.lastChild.textContent=V[i]===null?'—':LAB[V[i]]});
+  draw(r);
+}
+
+$('prev').onclick=function(){if(cur>0)goto(cur-1)};
+$('next').onclick=function(){if(cur<9)goto(cur+1)};
+$('refs').onchange=function(){showRefs=this.checked;render()};
+$('test').onclick=function(){V=new Array(10).fill(1);save();render();goto(cur,true)};
+var armed=null;
+$('reset').onclick=function(){
+  var b=this;
+  if(!armed){b.textContent='Apagar respostas? Toque de novo';armed=setTimeout(function(){armed=null;b.textContent='Recomeçar'},4000);return}
+  clearTimeout(armed);armed=null;b.textContent='Recomeçar';V=new Array(10).fill(null);cur=0;save();render();
+};
+
+function msg(t){$('msg').textContent=t}
+async function offer(name,blob){
+  if(window.claude&&window.claude.use){
+    var dl=await window.claude.use('downloads');
+    if(!dl){msg('Esta visualização não permite salvar arquivos.');return}
+    try{await dl.save({filename:name,data:blob});msg('Arquivo salvo: '+name)}
+    catch(e){msg(e&&e.code==='declined'?'Download cancelado.':'Não foi possível salvar aqui.')}
+    return;
+  }
+  var u=URL.createObjectURL(blob), a=h('a',{href:u,download:name}); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(u)},2000); msg('Arquivo gerado: '+name);
+}
+
+var CRC=(function(){var t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc(b){var c=0xffffffff;for(var i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xffffffff)>>>0}
+function chunk(key,val){
+  var enc=new TextEncoder(), k=enc.encode(key), t=enc.encode(val);
+  var data=new Uint8Array(k.length+5+t.length); data.set(k,0); data.set(t,k.length+5);
+  var out=new Uint8Array(12+data.length), dv=new DataView(out.buffer);
+  dv.setUint32(0,data.length); out.set(enc.encode('iTXt'),4); out.set(data,8); dv.setUint32(8+data.length,crc(out.subarray(4,8+data.length))); return out;
+}
+function png(){
+  var r=calc(V), c=document.createElement('canvas'); c.width=1600; c.height=1960; var x=c.getContext('2d');
+  var F='"Segoe UI",system-ui,Arial,sans-serif';
+  function T(t,px,py,size,color,bold,al){x.font=(bold?'700 ':'400 ')+size+'px '+F;x.fillStyle=color||'#13242b';x.textAlign=al||'left';x.fillText(t,px,py)}
+  function X(v){return 190+(v+3)/6*1300} function Y(v){return 250+(3-v)/6*1300}
+  function poly(l,col){x.beginPath();l.forEach(function(p,i){i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1]))});x.closePath();x.fillStyle=col;x.fill()}
+  function dot(px,py,rad,fill,stroke){x.beginPath();x.arc(px,py,rad,0,7);if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.lineWidth=5;x.strokeStyle=stroke;x.stroke()}}
+  x.fillStyle='#ffffff';x.fillRect(0,0,1600,1960);
+  T('Valores em disputa · Brasil 2050',90,100,56,null,true);
+  T(r.n?'Meu perfil: ('+fmt(r.X,true)+'; '+fmt(r.Y,true)+') · '+scenario(r.X,r.Y)+(r.n<10?' (parcial, '+r.n+' de 10)':''):'Sem respostas registradas',90,170,36,'#c26b00',true);
+  poly([[-3,3],[3,3],[3,-3],[-3,-3]],'#f0f1f2');poly([[0,3],[3,3],[3,0]],'#e7f1ec');poly([[-3,0],[-3,-3],[0,-3]],'#f6e9ed');
+  for(var i=-3;i<=3;i++){x.lineWidth=i?2:4;x.strokeStyle=i?'#c3cfce':'#56686e';x.beginPath();x.moveTo(X(i),Y(-3));x.lineTo(X(i),Y(3));x.moveTo(X(-3),Y(i));x.lineTo(X(3),Y(i));x.stroke();
+    var lab=i<0?'−'+(-i):String(i); T(lab,X(i),Y(-3)+48,30,'#56686e',false,'center'); T(lab,X(-3)-34,Y(i)+10,30,'#56686e',false,'right')}
+  [[3,3],[0,0],[-3,-3]].forEach(function(p){dot(X(p[0]),Y(p[1]),22,null,'#13242b')});
+  T('Xangrilá',X(3)-40,Y(3)+62,36,null,true,'right');T('Bacurau',X(0)-34,Y(0)-28,36,null,true,'right');T('Blade Runner',X(-3)+40,Y(-3)-34,36,null,true);
+  if(showRefs)PF.forEach(function(p){dot(X(p[2]),Y(p[3]),12,'#13242b');T(p[0],X(p[2])+(p[2]>2?-46:26),Y(p[3])+(p[3]>2?10:40),32,null,true,p[2]>2?'right':'left')});
+  if(r.n){dot(X(r.X),Y(r.Y),32,null,'#c26b00');dot(X(r.X),Y(r.Y),17,'#c26b00')}
+  T('X · regulação social do capitalismo →',840,1655,32,'#56686e',false,'center');
+  x.save();x.translate(80,900);x.rotate(-Math.PI/2);T('Y · aposta nas políticas públicas →',0,0,32,'#56686e',false,'center');x.restore();
+  if(showRefs)T('Referências: 1 Políticas Públicas · 2 Pragmático · 3 Mercado',90,1740,30);
+  T('Laranja: meu perfil.',90,1792,30);
+  T('Baseado no Quadro 1 de Paulo Jannuzzi (2026). Pesos dos eixos são convenções didáticas do jogo.',90,1880,28,'#56686e');
+  c.toBlob(async function(blob){
+    var b=new Uint8Array(await blob.arrayBuffer());
+    var meta=[['Title','Valores em disputa: diagrama Brasil 2050'],['Author','Enrico Martignoni'],['Last Modified By','Enrico Martignoni'],['Description','Posicionamento no diagrama dos cenários Brasil-Xangrilá, Brasil-Bacurau e Brasil-Blade Runner, sobre o Quadro 1 de Paulo Jannuzzi (2026).'],['Subject','Valores societais e cenários para o Brasil'],['Keywords','valores societais; Brasil 2050; cenários; políticas públicas; Jannuzzi'],['Source','https://www.pesquisasocial.com/valores/'],['Creation Time',new Date().toISOString()]].map(function(m){return chunk(m[0],m[1])});
+    offer('Valores em disputa - diagrama.png',new Blob([b.subarray(0,33)].concat(meta,[b.subarray(33)]),{type:'image/png'}));
+  },'image/png');
+}
+$('png').onclick=png;
+
+$('html').onclick=function(){
+  var head=document.getElementById('meta-src').content;
+  var tmp=document.createElement('div'); tmp.appendChild(head.cloneNode(true));
+  var css=document.getElementById('css').textContent, js=document.getElementById('js').textContent;
+  var state=JSON.stringify({v:V,cur:cur,ts:Date.now()});
+  var S='<'+'/script>';
+  var out='<!doctype html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'+tmp.innerHTML.trim()+'\n<style id="css">'+css+'</style>\n</head>\n<body>\n<template id="meta-src">'+tmp.innerHTML+'</template>\n<div id="app">'+SNAP+'</div>\n<script type="application/json" id="estado">'+state+S+'\n<script id="js">'+js+S+'\n</body>\n</html>\n';
+  offer('Valores em disputa.html',new Blob([out],{type:'text/html'}));
+};
+render();
+})();
+</script>
+</body>
+</html>
